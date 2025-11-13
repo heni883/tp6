@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Liste des tâches</title>
+</head>
+
+<body>
+    <h1>Liste des tâches</h1>
+    <p>Nombre total de tâches : <%= taskCount %>
+    </p>
+
+    <ul id="task-list">
+        <% tasks.forEach(task=> { %>
+            <li>
+                <%= task.title %>
+            </li>
+            <% }) %>
+    </ul>
+
+    <h3>Ajouter une tâche</h3>
+    <form id="task-form">
+        <input type="text" id="title" placeholder="Titre de la tâche">
+        <button type="submit">Ajouter</button>
+    </form>
+
+    <script>
+        const form = document.getElementById('task-form');
+        const taskList = document.getElementById('task-list');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const title = document.getElementById('title').value;
+
+            const res = await fetch('/tasks', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title })
+            });
+
+            if (res.ok) {
+                const task = await res.json();
+                const li = document.createElement('li');
+                li.textContent = task.title;
+                taskList.appendChild(li);
+                form.reset();
+            } else {
+                const err = await res.json();
+                alert(err.error);
+            }
+        });
+    </script>
+
+    <nav>
+        <a href="/">Accueil</a> |
+        <a href="/about">About</a> |
+        <a href="/contact">Contact</a>
+    </nav>
+</body>
+
+</html>
